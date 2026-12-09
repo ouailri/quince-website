@@ -296,7 +296,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font: 400 15px/1 var(--f-type); }
 .stamps i { position: absolute; inset: -2px; border-radius: inherit; background: var(--jaune) url(../logo/Quince_07-Symbole_Prune.svg) center / 34% auto no-repeat;
   transform: scale(0) rotate(-30deg); }
-.stamps li.gift i { background: var(--jaune) url(../cat/qookie-tete-satisfait.svg) center 60% / auto 70% no-repeat; }
+.stamps li.gift i { background: var(--jaune) url(../cat/qookie-tete-satisfait.svg?v=3) center 60% / auto 70% no-repeat; }
 .fid-cards { position: relative; aspect-ratio: 1.25; }
 /* a yellow sun behind the cards so the prune recto reads on the prune page */
 .fid-cards::before { content: ""; position: absolute; left: 8%; right: 8%; top: -6%; bottom: -6%; background: var(--jaune);
