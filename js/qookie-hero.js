@@ -303,26 +303,29 @@
       x.fillStyle = "#f0f"; x.fillRect(Lt.peak - 3, Lt.top - 3, 6, 6); });
   }
 
-  let io = null;
+  /* The loop is driven by hand, never by the global clock: each frame advances it by at most 34 ms, so a stalled
+     frame, a hidden tab or a heavy scroll makes Qookie wait instead of teleporting. It stops while the hero is off
+     screen or the tab is hidden, and starts again from its first frame when the hero comes back. */
+  let io = null, active = true, sizeKey = "";
+  const key = () => word.offsetWidth + "x" + word.offsetHeight + "x" + stage.offsetWidth;
+  function rebuild(at) { if (tl) tl.kill(); tl = build(); sizeKey = key(); if (tl) tl.totalTime(Math.max(0.001, at || 0)); }
   function start() {
     Promise.all([Q.ready, posesReady]).then(() => {
-      tl = build();
+      rebuild(0);
       if (!tl) return;
-      tl.play(0);
-      // pause the loop while the hero is off screen
+      gsap.ticker.add((time, dt) => { if (tl && active && !document.hidden) tl.totalTime(tl.totalTime() + Math.min(dt, 34) / 1000); });
       if (window.ScrollTrigger) io = ScrollTrigger.create({ trigger: "#hero", start: "top bottom", end: "bottom top",
-        onToggle: (s) => (s.isActive ? tl.play() : tl.pause()) });
+        onToggle: (s) => { active = s.isActive; if (active) rebuild(0); } });
+      // the letters changed size (window resize, rotation): re-measure at once. A phone's address bar sliding
+      // in or out does not change them, so nothing is rebuilt then.
+      let raf = 0;
+      const onSize = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (M && key() !== sizeKey) rebuild(tl ? tl.time() : 0); }); };
+      if (window.ResizeObserver) new ResizeObserver(onSize).observe(word); else addEventListener("resize", onSize);
     });
   }
-  let rt = null;
-  addEventListener("resize", () => {
-    clearTimeout(rt); rt = setTimeout(() => {
-      if (!M) return; const p = tl ? tl.progress() : 0; if (tl) tl.kill();
-      tl = build(); if (tl) tl.progress(p).play();
-    }, 180);
-  });
   // place the cup as soon as the fonts are in, so the intro already shows it standing on the E
   Promise.resolve(Q.ready).then(() => { if (!cup || tl) return; M = measure(); CUP = layoutCup();
     if (CUP) cupAt(Q.reduce ? CUP.th : 0); });
+  Q.heroLoop = () => tl;   // for checks: the loop's timeline
   window.addEventListener("qookie:start", start, { once: true });
 })();
