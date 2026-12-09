@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="a" data-name="LOGO" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <g id="b" data-name="Quince_12-Favicon_Fond-prune">
+    <rect id="c" data-name="Fond icone" width="400" height="400" style="fill: #640a35;"/>
+    <g id="d" data-name="09 Favicon">
+      <g id="e" data-name="Symbole Q">
+        <path id="f" data-name="Q queue (vague)" d="M115.157,370.731c10.082-28.926,36.081-48.414,61.339-48.414,28.399,0,34.296,20.042,63.388,20.042,21.806,0,35.236-9.362,44.966-17.077-5.294,25.079-34.566,51.585-62.501,51.585-26.099,0-29.242-22.772-65.563-22.772C139.068,354.095,123.812,362.445,115.157,370.731Z" style="fill: #f7f3e0;"/>
+        <g id="g" data-name="Q grain (deux lobes)">
+          <path d="M180.902,35.403c-30.286,8.284-52.547,35.994-52.547,68.908v134.079c0,32.914,22.261,60.624,52.547,68.908V35.403Z" style="fill: #f7f3e0;"/>
+          <path d="M218.684,35.403v271.895c30.286-8.284,52.547-35.994,52.547-68.908V104.311C271.231,71.397,248.97,43.687,218.684,35.403Z" style="fill: #f7f3e0;"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

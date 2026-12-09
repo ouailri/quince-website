@@ -1,0 +1,375 @@
+/* Quince website v1 — motion and layout logic studied on impossiblefoods.com (see ../reference-analysis.md),
+   Quince brand only: Prune / Crème / Nuit / Jaune coing, Futura 100 ARA, Special Elite, Caveat Brush, real logo SVGs, Qookie. */
+
+/* Headline fonts: Adobe Fonts / system fonts by local name (preview). For the live site these need an Adobe Fonts web
+   project (Futura 100 ARA + Futura PT Cond); until then the Google fallbacks (Jost, Barlow Condensed) are used. */
+@font-face { font-family: "QHead"; font-weight: 700; font-display: swap; src: local("Futura 100 ARA Bold"), local("Futura100ARA-Bold"); }
+@font-face { font-family: "QHead"; font-weight: 600; font-display: swap; src: local("Futura 100 ARA Demibold"), local("Futura100ARA-Demibold"); }
+@font-face { font-family: "QHead"; font-weight: 500; font-display: swap; src: local("Futura 100 ARA Medium"), local("Futura100ARA-Medium"); }
+@font-face { font-family: "QCond"; font-weight: 800; font-display: swap; src: local("Futura Condensed ExtraBold"), local("Futura-CondensedExtraBold"); }
+
+:root {
+  --prune: #640A35; --creme: #F7F3E0; --nuit: #2A0414; --jaune: #F2C14E; --jaune-d: #D9A63A; --prune-l: #7A1A47;
+  --f-head: "QHead", "Jost", "Futura", system-ui, sans-serif;
+  --f-cond: "QCond", "Barlow Condensed", "Futura", system-ui, sans-serif;
+  --f-text: "QHead", "Jost", "Futura", system-ui, sans-serif;
+  --f-type: "Special Elite", "Courier New", monospace;
+  --f-hand: "Caveat Brush", cursive;
+  --ease-out-sine: cubic-bezier(.39,.575,.565,1);
+  --ease-out-expo: cubic-bezier(.19,1,.22,1);
+  --ease-out-back: cubic-bezier(.175,.885,.32,1.275);
+  --nav-inset: 20px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--prune); }
+body { margin: 0; background: var(--prune); color: var(--creme); font-family: var(--f-text); font-weight: 500;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Pills (buttons) ---------- */
+.pill { --bg: var(--jaune); --fg: var(--prune); position: relative; display: inline-flex; align-items: center; gap: .45em;
+  height: 52px; padding: 0 22px; border-radius: 14px; background: var(--bg); color: var(--fg);
+  font: 700 15px/1 var(--f-head); text-transform: uppercase; letter-spacing: .01em; white-space: nowrap;
+  transition: background .3s var(--ease-out-sine), color .3s var(--ease-out-sine); }
+.pill .chev { display: inline-block; width: .55em; font-family: var(--f-head); font-weight: 700; transform: translateX(0);
+  transition: transform .3s var(--ease-out-back); }
+.pill .chev.l { transform: scaleX(-1); }
+.pill--dark { --bg: var(--nuit); --fg: var(--creme); }
+.pill--creme { --bg: var(--creme); --fg: var(--prune); }
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover { --bg: var(--creme); --fg: var(--prune); }
+  .pill--creme:hover, .pill--dark:hover { --bg: var(--jaune); --fg: var(--prune); }
+  .pill:hover .chev.l { transform: scaleX(-1) translateX(-3px); }
+  .pill:hover .chev.r { transform: translateX(3px); }
+}
+
+/* ---------- Nav (floating pill, never hides) ---------- */
+.nav { position: fixed; z-index: 50; top: var(--nav-inset); left: var(--nav-inset); right: var(--nav-inset); }
+/* one SVG shape draws the bar AND the open panel (reference: C100Header backgroundClip path); JS animates it */
+.nav-bg { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 60px; overflow: visible; pointer-events: none; }
+.nav-bar { position: relative; z-index: 2; height: 60px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 8px 0 22px; color: var(--prune); }
+.nav-logo img { height: 40px; width: auto; margin-top: 4px; }
+.nav-links { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.nav-links a, .nav-links button { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 12px;
+  font: 700 15px/1 var(--f-head); text-transform: uppercase; transition: background .3s var(--ease-out-sine), color .3s var(--ease-out-sine); }
+.nav-links .caret { width: 10px; height: 10px; transition: transform .4s var(--ease-out-back); }
+.nav-links [aria-expanded="true"] { background: var(--creme); }
+.nav-links [aria-expanded="true"] .caret { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .nav-links a:hover, .nav-links button:hover { background: rgba(100,10,53,.1); } }
+.nav-right { justify-self: end; display: flex; gap: 6px; }
+.nav-right .pill { height: 44px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+.nav-burger { display: none; width: 44px; height: 44px; border-radius: 12px; background: var(--nuit); position: relative; }
+.nav-burger span { position: absolute; left: 13px; right: 13px; height: 2px; background: var(--creme); border-radius: 2px;
+  transition: transform .45s var(--ease-out-back), top .3s; }
+.nav-burger span:nth-child(1) { top: 18px; } .nav-burger span:nth-child(2) { top: 24px; }
+.nav.open .nav-burger span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+.nav.open .nav-burger span:nth-child(2) { top: 21px; transform: rotate(-45deg); }
+
+/* mega panel: grows down from the bar, wavy bottom edge (SVG path animated by JS) */
+.nav-panel { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 0; pointer-events: none; }
+.nav-panel svg.panel-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nav-panel .panel-inner { position: absolute; left: 0; right: 0; top: 60px; padding: 34px 48px 0; color: var(--prune); opacity: 0; }
+.nav.mega-open .nav-panel { pointer-events: auto; }
+.panel-intro { font: 500 17px/1.2 var(--f-text); margin: 0 0 22px; }
+.panel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: min(360px, 100%); }
+.panel-list a { display: flex; justify-content: space-between; align-items: center; padding: 6px 0;
+  font: 700 clamp(30px, 3vw, 44px)/1 var(--f-cond); text-transform: uppercase; }
+.panel-list a span.arr { font: 700 22px/1 var(--f-head); transition: transform .3s var(--ease-out-back); }
+@media (hover: hover) and (pointer: fine) { .panel-list a:hover span.arr { transform: translateX(6px); } }
+.panel-art { position: absolute; right: 4%; top: 10px; width: 52%; height: 330px; }
+.panel-art img { position: absolute; width: auto; opacity: .9; }
+.nav-dim { position: fixed; inset: 0; z-index: 40; background: rgba(100,10,53,.38); -webkit-backdrop-filter: blur(10px) saturate(.9); backdrop-filter: blur(10px) saturate(.9); opacity: 0; pointer-events: none; transition: opacity .4s var(--ease-out-sine); }
+.nav-dim.on { opacity: 1; pointer-events: auto; }
+.panel-mobile-extra { display: none; }
+
+@media (max-width: 833px) {
+  :root { --nav-inset: 12px; }
+  .nav-bar { grid-template-columns: 1fr auto; height: 64px; padding: 0 10px 0 20px; border-radius: 20px; }
+  .nav-links, .nav-right { display: none; }
+  .nav-burger { display: block; }
+  .nav-logo img { height: 40px; }
+  .nav-panel .panel-inner { top: 64px; padding: 30px 26px 0; }
+  .panel-art { display: none; }
+  .panel-list { width: 100%; }
+  .panel-mobile-extra { display: grid; gap: 10px; margin-top: 48px; }
+  .panel-mobile-extra .pill { justify-content: space-between; height: 54px; font-size: 17px; }
+}
+
+/* ---------- HERO ---------- */
+.hero { position: relative; min-height: 100svh; padding: 120px 20px 80px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; overflow: clip; }
+.hero-photos { position: absolute; inset: 0; pointer-events: none; }
+.hero-photo { position: absolute; will-change: transform; }
+.hero-photo .ph { width: 100%; height: 100%; overflow: hidden; }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
+.hero-photo.tl { left: 11.5%; top: 15%; width: 11.5vw; aspect-ratio: 3 / 4; }
+.hero-photo.tr { right: 8.5%; top: 22%; width: 11vw; aspect-ratio: 1; }
+.hero-photo.bl { left: 5%; top: 60%; width: 13.5vw; aspect-ratio: 1; }
+.hero-photo.br { right: 5%; top: 56%; width: 14vw; aspect-ratio: 5 / 4; }
+
+.hero-stack { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.hero-tagline { margin: 0 0 14px; font: 500 20px/1.2 var(--f-text); color: var(--creme); }
+.hero-kicker { display: inline-flex; align-items: center; gap: 12px; margin: 0; font: 700 22px/1 var(--f-head); text-transform: uppercase;
+  letter-spacing: .02em; color: var(--jaune); }
+.hero-kicker img { width: 15px; height: auto; }
+.hero-kicker img.flip { transform: scaleX(-1); }
+.hero-h1 { margin: 0; font-weight: 700; color: var(--jaune); display: flex; flex-direction: column; align-items: center; }
+.hero-h1 .play { display: block; width: max-content; position: relative; margin-top: calc(var(--hs) * .78); }
+.hero-word { position: relative; z-index: 2; display: block; width: max-content; font: 700 var(--hs)/1 var(--f-head); letter-spacing: -.01em; white-space: nowrap; }
+.hero-word .l { display: inline-block; transform-origin: 50% 100%; }
+/* the accent of the É is a Quince cup (prune body, crème lid, yellow stroke); JS sizes it from the real accent of the font */
+.hero-word .l-e { position: relative; }
+.cup { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.cup-in, .cup svg { display: block; width: 100%; height: 100%; }
+.hero-line2 { display: block; font: 800 var(--hs2, 60px)/1 var(--f-cond); text-transform: uppercase; white-space: nowrap; margin-top: .06em; letter-spacing: 0; }
+.hero-line2 .w { display: inline-block; transform-origin: 50% 100%; }
+.hero { --hs: clamp(112px, min(19vw, 30vh), 270px); }
+.hero-ctas { display: flex; gap: 14px; justify-content: center; margin-top: 34px; }
+
+/* badge, like the reference "wow": a round crème seal with a handwritten word, slowly turning */
+.hero-badge { position: absolute; z-index: 4; left: calc(-1 * var(--hs) * .8); top: calc(var(--hs) * .84); width: calc(var(--hs) * .68);
+  aspect-ratio: 1; display: grid; place-items: center; color: var(--prune); font: 400 calc(var(--hs) * .175)/1 var(--f-hand); }
+.hero-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
+.hero-badge span { position: relative; transform: rotate(-10deg); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Qookie stage over the word: front or behind the letters, clipped at the letter tops when behind */
+.qk-stage { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--hs) * -1.6); z-index: 3; pointer-events: none; }
+.qk-stage.behind { z-index: 1; }
+.qk { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.qk-flip { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.qk img { position: absolute; max-width: none; visibility: hidden; }
+.qk img.on { visibility: visible; }
+
+@media (max-width: 833px) {
+  .hero { --hs: clamp(84px, 25vw, 170px); padding: 110px 16px 70px; }
+  .hero-tagline { font-size: 17px; }
+  .hero-kicker { font-size: 17px; }
+  .hero-ctas { flex-direction: row; gap: 10px; }
+  .hero-ctas .pill { height: 48px; padding: 0 16px; font-size: 14px; }
+  .hero-photo.tl { left: -6%; top: 14%; width: 26vw; }
+  .hero-photo.tr { right: -7%; top: 20%; width: 24vw; }
+  .hero-photo.bl { left: -8%; top: 74%; width: 30vw; }
+  .hero-photo.br { right: -8%; top: 72%; width: 30vw; }
+  /* phone: the seal sits under the buttons, between the two bottom photos (beside the word it covered the É) */
+  .hero-badge { left: calc(50% - var(--hs) * .44); right: auto; top: calc(var(--hs) * 2.42); width: calc(var(--hs) * .88); font-size: calc(var(--hs) * .21); }
+}
+
+
+@media (prefers-reduced-motion: reduce) { .hero-badge svg { animation: none; } }
+
+.panel-art i { position: absolute; display: block; background: var(--jaune-d); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; }
+.only-mobile { display: none; }
+@media (max-width: 833px) { .only-mobile { display: list-item; } }
+
+/* =====================================================================================================
+   SECTIONS (reference: C102 product carousel, C103 featured tabs, C108 statement, C104 vertical tabs,
+   locator banner, footer). Shapes: cushions, wavy tops, tent tops. Elements grow / pop in place (sections.js).
+   ===================================================================================================== */
+:root { --gut: clamp(20px, 4.2vw, 64px); --sage: #A8B394; }
+.sec { position: relative; padding: clamp(90px, 11vw, 160px) 0; }
+.sec-intro { margin: 0 auto 26px; text-align: center; font: 500 20px/1.3 var(--f-text); color: var(--creme); }
+.kicker { margin: 0 0 18px; font: 400 18px/1.2 var(--f-type); color: var(--jaune); }
+.sec-title { margin: 0 0 22px; font: 800 clamp(52px, 7.4vw, 124px)/.95 var(--f-cond); text-transform: uppercase; color: var(--jaune); }
+.sec-title .ln, .stmt-big .ln { display: block; }
+.body { margin: 0 0 26px; max-width: 30em; font: 500 19px/1.45 var(--f-text); color: var(--creme); }
+.hand { display: inline-flex; align-items: center; gap: 10px; margin: 0; font: 400 30px/1 var(--f-hand); color: var(--jaune); transform: rotate(-3deg); }
+.hand img { width: 54px; height: auto; }
+.rl { display: block; transform-origin: 50% 100%; }
+
+/* ---------- LA CARTE: tabs as big condensed words + swipe track ---------- */
+.tabs-big { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px clamp(18px, 3vw, 46px); padding: 0 var(--gut); margin-bottom: 54px; }
+.tab-big { position: relative; padding: 6px 0 12px; font: 800 clamp(34px, 4.4vw, 70px)/1 var(--f-cond); text-transform: uppercase;
+  color: rgba(247,243,224,.42); transition: color .3s var(--ease-out-sine); }
+.tab-big sup { position: relative; top: -1.15em; margin-left: 6px; display: inline-grid; place-items: center; min-width: 26px; height: 26px;
+  padding: 0 7px; border-radius: 13px; border: 2px solid currentColor; font: 700 13px/1 var(--f-head); vertical-align: baseline; }
+.tab-big::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 3px; background: var(--jaune);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease-out-expo); }
+.tab-big.is-on { color: var(--jaune); }
+.tab-big.is-on sup { background: var(--jaune); border-color: var(--jaune); color: var(--prune); }
+.tab-big.is-on::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) { .tab-big:hover { color: var(--creme); } .tab-big.is-on:hover { color: var(--jaune); } }
+
+.car { position: relative; }
+.car-view { overflow: hidden; padding: 0 var(--gut); cursor: grab; touch-action: pan-y; }
+.car-view:active { cursor: grabbing; }
+.car-track { display: flex; gap: clamp(14px, 1.6vw, 24px); width: max-content; will-change: transform; }
+.item { flex: none; width: clamp(250px, 22.5vw, 340px); user-select: none; -webkit-user-select: none; }
+.item[hidden] { display: none; }
+.item-media { aspect-ratio: 4 / 5; }
+.cushion { position: relative; width: 100%; height: 100%; clip-path: url(#cushion); background: var(--nuit); overflow: hidden; }
+/* product card (reference pattern): the cut-out product sits in the middle of the dark cushion; on hover a close-up
+   of what is inside fills the cushion and the product shrinks to the lower left corner */
+.cushion { background: radial-gradient(70% 60% at 50% 46%, #4A0D2B 0%, var(--nuit) 72%); }
+.cushion .tex { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; }
+.cushion .pack { position: absolute; left: 12%; top: 11.6%; width: 76%; height: 80%; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 16px 18px rgba(20,0,8,.45)); }
+/* phones and tablets have no hover: the card shows the hover state for good (texture + product in the corner) */
+@media (hover: none), (pointer: coarse) {
+  .cushion .tex { opacity: 1; }
+  .cushion .pack { transform: translate(-34%, 22%) scale(.6); filter: drop-shadow(0 10px 14px rgba(20,0,8,.55)); }
+}
+.item-name { margin: 20px 0 6px; font: 800 clamp(26px, 2.2vw, 34px)/1 var(--f-cond); text-transform: uppercase; color: var(--jaune); }
+.item-desc { margin: 0; font: 500 16px/1.35 var(--f-text); color: rgba(247,243,224,.82); }
+.car-arrow { position: absolute; z-index: 3; top: calc(clamp(250px, 22.5vw, 340px) * 1.25 / 2 - 32px); width: 64px; height: 64px; border-radius: 50%;
+  background: var(--jaune); color: var(--prune); display: grid; place-items: center; font: 700 34px/1 var(--f-head);
+  transition: opacity .3s, transform .4s var(--ease-out-back), background .3s; }
+.car-arrow span { margin-top: -4px; }
+.car-arrow.prev { left: calc(var(--gut) - 18px); } .car-arrow.next { right: calc(var(--gut) - 18px); }
+.car-arrow[disabled] { opacity: .3; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .car-arrow:not([disabled]):hover { transform: scale(1.08); background: var(--creme); } }
+.car-dots { display: none; justify-content: center; gap: 8px; margin-top: 26px; }
+.car-dots i { width: 8px; height: 8px; border-radius: 4px; background: rgba(247,243,224,.35); transition: width .4s var(--ease-out-expo), background .3s; }
+.car-dots i.on { width: 26px; background: var(--jaune); }
+.carte-note { max-width: 40em; margin: 54px auto 0; padding: 0 var(--gut); text-align: center; font: 500 16px/1.45 var(--f-text); color: rgba(247,243,224,.75); }
+
+/* ---------- TABLETTES: pill tabs, ribbon, giant name, two wavy cards ---------- */
+.tabl { text-align: center; }
+.pill-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0 var(--gut); margin-bottom: 44px; }
+.pill-tab { height: 46px; padding: 0 20px; border-radius: 14px; border: 2px solid rgba(247,243,224,.4); font: 700 15px/1 var(--f-head);
+  text-transform: uppercase; color: var(--creme); transition: background .3s var(--ease-out-sine), color .3s, border-color .3s; }
+.pill-tab.is-on { background: var(--creme); border-color: var(--creme); color: var(--prune); }
+@media (hover: hover) and (pointer: fine) { .pill-tab:not(.is-on):hover { border-color: var(--creme); } }
+.ribbon { display: inline-block; margin: 0 0 8px; }
+.ribbon span { display: inline-block; padding: 11px 34px 12px; background: var(--jaune); color: var(--prune); font: 700 clamp(15px, 1.5vw, 21px)/1 var(--f-head);
+  text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); }
+.giant { margin: 0 0 clamp(26px, 3vw, 44px); font: 700 clamp(84px, 15vw, 250px)/.9 var(--f-head); letter-spacing: -.02em; color: var(--jaune); }
+.giant .ch { display: inline-block; transform-origin: 50% 100%; }
+.tabl-cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 1.6vw, 24px); max-width: 1180px; margin: 0 auto; padding: 0 var(--gut); }
+.wave-card { position: relative; margin: 0; aspect-ratio: 3 / 4; clip-path: url(#wavetop); overflow: hidden; }
+/* the tablet box stands on a stage in a deeper shade of its own colour, rocks on its base, drops in on each flavour */
+.tabl-stage { --st: #93A07E; background: radial-gradient(80% 60% at 50% 38%, rgba(255,255,255,.16), transparent 70%), var(--st); }
+.tabl-float { position: absolute; left: 23.6%; width: 52.8%; bottom: 12%; height: 72%; transform-origin: 50% 100%; }
+.tabl-box { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0;
+  transform-origin: 50% 100%; filter: drop-shadow(-10px 18px 18px rgba(20,0,8,.34)); pointer-events: none; }
+.tabl-shadow { position: absolute; left: 25%; bottom: 9.5%; width: 50%; height: 6%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20,0,8,.42), rgba(20,0,8,0)); transform-origin: 50% 50%; }
+.tabl-info { --bg: var(--jaune); --fg: var(--prune); background: var(--bg); color: var(--fg); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 12% 10% 8%; }
+.tabl-ar { margin: 0; font: 600 clamp(54px, 6.4vw, 104px)/1.1 "Readex Pro", system-ui, sans-serif; }
+.tabl-desc { margin: 0; font: 700 clamp(22px, 2.1vw, 32px)/1.15 var(--f-head); }
+.tabl-meta { margin: 0; font: 400 17px/1 var(--f-type); }
+
+/* ---------- STATEMENT ---------- */
+.stmt { text-align: center; padding-left: var(--gut); padding-right: var(--gut); }
+.stmt-big { margin: 0 auto 28px; font: 800 clamp(58px, 8.6vw, 150px)/.9 var(--f-cond); text-transform: uppercase; color: var(--jaune); }
+.stmt-body { max-width: 31em; margin: 0 auto 30px; font: 500 21px/1.45 var(--f-text); }
+.stmt .hand { margin-bottom: 38px; }
+.stmt .pill { display: flex; width: max-content; margin: 0 auto; }
+
+/* ---------- À EMPORTER: dark card with a peaked top, vertical tabs ---------- */
+.tent-card { position: relative; margin: 70px var(--gut) 0; background: var(--nuit); border-radius: 0 0 44px 44px; }
+.tent-top { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(36px, 5vw, 76px); fill: var(--nuit); display: block; }
+.tent-body { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 54px); align-items: center;
+  padding: clamp(40px, 4vw, 70px) clamp(26px, 4vw, 70px) clamp(50px, 5vw, 80px); }
+.vt-left .sec-title, .fid .sec-title, .qookie .sec-title { font-size: clamp(46px, 5.4vw, 92px); }
+.vt-tabs { display: grid; gap: 8px; justify-items: start; }
+.vt-tab { display: inline-flex; align-items: center; gap: 12px; height: 50px; padding: 0 20px; border-radius: 14px; border: 2px solid rgba(247,243,224,.28);
+  font: 700 16px/1 var(--f-head); text-transform: uppercase; transition: background .3s, color .3s, border-color .3s; }
+.vt-tab span { display: inline-block; opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .4s var(--ease-out-back); }
+.vt-tab.is-on { background: var(--creme); border-color: var(--creme); color: var(--prune); }
+.vt-tab.is-on span { opacity: 1; transform: none; }
+.vt-center { display: grid; }
+.vt-panel { grid-area: 1 / 1; visibility: hidden; }
+.vt-panel.is-on { visibility: visible; }
+.vt-name { margin: 0 0 14px; font: 800 clamp(48px, 5vw, 84px)/.92 var(--f-cond); text-transform: uppercase; color: var(--jaune); }
+.vt-lead { margin: 0 0 24px; font: 500 19px/1.45 var(--f-text); }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 0 0 22px; }
+.specs dt { font: 400 14px/1.2 var(--f-type); color: rgba(247,243,224,.62); margin-bottom: 4px; }
+.specs dd { margin: 0; font: 700 19px/1.2 var(--f-head); }
+.notes { margin: 0; padding-top: 16px; border-top: 2px solid rgba(247,243,224,.16); font: 400 16px/1.3 var(--f-type); color: var(--jaune); }
+.vt-right { justify-self: end; width: 100%; max-width: 440px; }
+.blob-photo { aspect-ratio: 4 / 5; overflow: hidden; }
+.blob-photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); }
+
+/* ---------- FIDÉLITÉ ---------- */
+.fid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 5vw, 90px); align-items: center; padding-left: var(--gut); padding-right: var(--gut); }
+.stamps { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; padding: 0; }
+.stamps li { position: relative; width: 66px; height: 66px; border-radius: 50%; border: 2px dashed rgba(247,243,224,.5); display: grid; place-items: center;
+  font: 700 18px/1 var(--f-head); color: rgba(247,243,224,.7); }
+.stamps li.gift { width: auto; min-width: 66px; padding: 0 16px; border-radius: 33px; border-style: solid; border-color: var(--jaune); color: var(--jaune);
+  font: 400 15px/1 var(--f-type); }
+.stamps i { position: absolute; inset: -2px; border-radius: inherit; background: var(--jaune) url(../logo/Quince_07-Symbole_Prune.svg) center / 34% auto no-repeat;
+  transform: scale(0) rotate(-30deg); }
+.stamps li.gift i { background: var(--jaune) url(../cat/qookie-tete-satisfait.svg) center 60% / auto 70% no-repeat; }
+.fid-cards { position: relative; aspect-ratio: 1.25; }
+/* a yellow sun behind the cards so the prune recto reads on the prune page */
+.fid-cards::before { content: ""; position: absolute; left: 8%; right: 8%; top: -6%; bottom: -6%; background: var(--jaune);
+  border-radius: 52% 48% 46% 54% / 50% 54% 46% 50%; }
+.fid-card { position: absolute; width: 78%; border-radius: 18px; box-shadow: 0 30px 60px -20px rgba(20,0,8,.55); }
+.fid-card.back { left: 0; top: 4%; transform: rotate(-7deg); }
+.fid-card.front { right: 0; bottom: 4%; transform: rotate(5deg); }
+
+/* ---------- QOOKIE ---------- */
+.qookie { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 5vw, 90px); align-items: center; padding-left: var(--gut); padding-right: var(--gut); }
+.qk-photo .blob-photo { aspect-ratio: 4 / 5; }   /* the real room photo (shoot DSC07125) is upright */
+.qk-photo .blob-photo img { transform: scale(1.08); }   /* lighter zoom + data-par 3.5: the logo and the chairs stay in */
+.qk-heads { display: flex; gap: 14px; }
+.qk-heads img { width: clamp(70px, 7vw, 104px); height: auto; }
+
+/* ---------- ADRESSES: crème card, tent top, wavy bottom ---------- */
+.adr { padding-top: clamp(130px, 13vw, 190px); }
+.creme-card { position: relative; margin: 0 var(--gut); background: var(--creme); color: var(--prune); }
+.creme-card .tent-top { fill: var(--creme); }
+.creme-body { padding: clamp(30px, 3vw, 50px) clamp(26px, 4vw, 70px) clamp(40px, 4vw, 60px); text-align: center; }
+.creme-card .kicker { color: var(--prune); }
+.creme-card .sec-title { color: var(--prune); margin-bottom: 48px; }
+.wave-bottom { position: absolute; top: calc(100% - 1px); left: 0; width: 100%; height: clamp(26px, 3.4vw, 50px); fill: var(--creme); display: block; }
+.cafes { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 30px); text-align: left; }
+.cafe { padding: 28px 26px 30px; border-radius: 28px; background: rgba(100,10,53,.06); }
+.cafe .city { margin: 0 0 8px; font: 400 16px/1 var(--f-type); }
+.cafe h3 { margin: 0 0 14px; font: 800 clamp(40px, 3.6vw, 58px)/.95 var(--f-cond); text-transform: uppercase; }
+.cafe p { margin: 0 0 6px; font: 500 17px/1.4 var(--f-text); }
+.cafe .hours { margin-bottom: 24px; font-weight: 700; }
+.cafe .pill { height: 48px; }
+
+/* ---------- INSTAGRAM strip ---------- */
+.insta-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: 0 var(--gut); margin-bottom: 44px; }
+.insta-head .sec-title { font-size: clamp(36px, 5.2vw, 88px); text-transform: none; }
+.insta-head .body { margin: 0; }
+.strip-view { overflow: hidden; padding: 0 var(--gut); cursor: grab; touch-action: pan-y; }
+.strip { display: flex; gap: 16px; width: max-content; }
+.strip img { width: clamp(220px, 21vw, 320px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 26px; pointer-events: none; user-select: none; }
+
+/* ---------- FOOTER: links, giant logotype, Qookie rising in front of it ---------- */
+.foot { position: relative; margin-top: clamp(60px, 7vw, 110px); background: var(--nuit); color: var(--creme); padding: 60px var(--gut) 26px; border-radius: 44px 44px 0 0; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 26px; font: 700 15px/1 var(--f-head); text-transform: uppercase; }
+.foot-links a { padding: 6px 0; border-bottom: 2px solid transparent; transition: border-color .3s, color .3s; }
+@media (hover: hover) and (pointer: fine) { .foot-links a:hover { color: var(--jaune); border-color: var(--jaune); } }
+.foot-line { margin: 22px 0 0; font: 400 17px/1.3 var(--f-type); color: var(--jaune); }
+.foot-mark { position: relative; margin-top: clamp(40px, 5vw, 80px); overflow: hidden; display: flex; align-items: flex-end; }
+.foot-logo { position: relative; width: min(66%, 112vh); height: auto; }
+.foot-cat { position: absolute; z-index: 2; right: 3%; bottom: -3%; width: min(27%, 46vh); height: auto; }
+.foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 18px;
+  border-top: 2px solid rgba(247,243,224,.14); font: 500 14px/1.3 var(--f-text); color: rgba(247,243,224,.7); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 833px) {
+  .sec-intro { font-size: 17px; padding: 0 var(--gut); }
+  .tabs-big { margin-bottom: 34px; }
+  .item { width: 74vw; }
+  .car-arrow { display: none; }
+  .car-dots { display: flex; }
+  .tabl-cards { grid-template-columns: 1fr; }
+  .tabl-info { aspect-ratio: auto; padding: 22% 8% 12%; }
+  .tent-body { grid-template-columns: 1fr; }
+  .vt-tabs { grid-auto-flow: column; justify-content: start; }
+  .vt-tab { height: 46px; padding: 0 14px; gap: 8px; font-size: 14px; white-space: nowrap; }
+  .vt-right { justify-self: center; max-width: 360px; }
+  .fid, .qookie { grid-template-columns: 1fr; }
+  .fid-cards { margin-top: 20px; }
+  .qk-photo { order: 2; }
+  .cafes { grid-template-columns: 1fr; }
+  .insta-head { flex-direction: column; align-items: flex-start; }
+  .stamps li { width: 52px; height: 52px; font-size: 15px; }
+  .stamps li.gift { min-width: 52px; }
+  .foot { border-radius: 30px 30px 0 0; }
+  .foot-logo { width: 68%; }
+  .foot-cat { width: 33%; right: -3%; }
+}
+@media (prefers-reduced-motion: reduce) { .stamps i { transform: none; } }
